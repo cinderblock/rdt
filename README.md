@@ -31,24 +31,12 @@ targets:
       path: .thind/myPi/www
       sources: src/www
       serveLocal: true
-    daemon:
-      path: .thind/myPi
-      sources: src
-      systemd:
-        serviceName: thind-myPi
-        description: My Raspberry Pi Appliance
-        user: pi
-        group: pi
-        enable: true
-        env:
-          NODE_ENV: production
-          PORT: 3000
-        userService: false
-      build:
-        minify: false
-        sourceMaps: true
-        bundle: false
-        bundleExclude: []
+    path: .thind/myPi
+    build:
+      minify: false
+      sourceMaps: true
+      bundle: false
+      bundleExclude: []
     connection:
       host: thing-1.local # Can include port directly with `:` separator. Takes precedence over `port` property.
       port: 22

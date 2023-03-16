@@ -29,7 +29,7 @@ type ConnectionInfo = {
   connection: SSH2Promise;
 };
 
-interface EventHandler {
+export interface EventHandler {
   /**
    * Called after the remote system is connected to
    *
@@ -68,7 +68,7 @@ interface EventHandler {
   debounceTime?: number;
 }
 
-export async function makeEventHandler(eh: EventHandler): Promise<EventHandler> {
+export async function makeConnectionHandler(eh: EventHandler): Promise<EventHandler> {
   eh.debounceTime ??= 50; // ms
   if (typeof eh.debounceTime !== 'number') throw new Error('debounceTime must be a number');
   if (eh.debounceTime < 0) throw new Error('debounceTime must be greater than or equal to 0');
