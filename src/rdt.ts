@@ -4,7 +4,7 @@ import logger from './log';
 import { relativeToProjectRoot } from './util/relativeToProjectRoot';
 import { BuildStep } from './BuildStep';
 
-export { BuildAndDeploy, BuildResult } from './BuildAndDeployHandler';
+export { createBuildAndDeployHandler, BuildAndDeploy, BuildResult } from './BuildAndDeployHandler';
 export { Config, Target } from './config';
 export { childLogger as logger } from './log';
 
@@ -28,22 +28,9 @@ export async function help(...args: string[]) {
  */
 export async function args(...args: string[]): Promise<[string, Target]> {
   logger.debug('Loading config');
-  const conf = await config();
-
-  logger.debug('Config loaded in args');
-
-  if (!conf) {
-    logger.error('No config loaded');
-    throw new Error('No config loaded');
-  }
-
-  logger.debug('???' + conf);
-
-  const { targets } = conf;
+  const { targets } = await config();
 
   if (!targets) throw new Error('No targets defined');
-
-  logger.debug('Targets defined!');
 
   // Select the first target if none is specified in the cli arguments
   const selected = args[0] || Object.keys(targets)[0];
@@ -69,16 +56,18 @@ function watchForPackageChanges(triggers: BuildStep) {
 export async function rdt(name: string, target: Target) {
   logger.info(`RDT Target: ${name}`);
 
-  if (typeof target.devServer === 'string') {
-    target.devServer = { entry: target.devServer };
-  }
+  if (target.devServer === undefined) target.devServer = true;
+  if (target.devServer === true)
+    target.devServer = {
+      entry: 'src/www/index.ts',
+    };
 
   const server = new BuildStep('Build Server Locally', buildServer);
 
   const remote = new BuildStep('Connect to Remote', connectToRemote);
 
   const transferServerStep = new BuildStep('Transfer Server', transferServer, {
-    dependencies: [remote],
+    dependencies: [remote], 
     triggersFrom: [server],
   });
 
