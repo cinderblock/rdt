@@ -1,5 +1,6 @@
 import SSH2Promise from 'ssh2-promise';
 import { Target } from './config';
+import { RemoteTools } from './remote';
 
 export type BuildResult = {
   changedFiles: string[];
@@ -17,6 +18,8 @@ type ConnectionInfo = {
    * The remote connection
    */
   connection: SSH2Promise;
+
+  rdt: RemoteTools;
 };
 
 type FileChangeInfo = {
