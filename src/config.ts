@@ -44,10 +44,10 @@ export type Target = {
    * File that exports a "BuildAndDeploy" object, created by "createBuildAndDeployHandler".
    *
    * Events are:
-   *  - afterConnected
-   *  - afterDisconnected
+   *  - onConnected
+   *  - onDisconnected
    *  - onFileChanged (also called on startup for all files)
-   *  - afterDeployed
+   *  - onDeployed
    */
   handler: BuildAndDeploy;
 
