@@ -126,6 +126,8 @@ export async function rdt(targetName: string, targetConfig: Target) {
 
   const connection = new SSH2Promise(targetConfig.remote);
 
+  const rdt = new Remote(targetName, targetConfig, connection);
+
   // Find all files in target.watchGlob
   const items = glob(targetConfig.watch.glob, targetConfig.watch.options);
 
