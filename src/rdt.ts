@@ -133,8 +133,6 @@ export async function rdt(targetName: string, targetConfig: Target) {
 
   const { devServer } = targetConfig;
 
-  const ds = doDevServer(devServer).then(() => logger.debug('Local UI Development Server ended normally'));
-
   const { remote } = targetConfig;
 
   const port = remote.port ? `:${remote.port}` : '';
@@ -142,6 +140,8 @@ export async function rdt(targetName: string, targetConfig: Target) {
   logger.info(`Connecting to remote: ${remote.host}${port} as ${remote.username}`);
 
   const connection = new Client();
+
+  const ds = doDevServer(devServer, connection).then(() => logger.debug('Local UI Development Server ended normally'));
 
   const rdt = new Remote(targetName, targetConfig, connection);
 
