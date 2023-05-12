@@ -2,7 +2,6 @@ import { Target } from './config';
 import esbuild from 'esbuild';
 import logger from './log';
 import { RequestOptions, createServer, request } from 'http';
-import { createProxyServer } from 'http-proxy';
 
 export async function doDevServer(ds: Target['devServer']) {
   if (!ds) return;
@@ -64,34 +63,42 @@ export async function doDevServer(ds: Target['devServer']) {
     // TODO: make this configurable
     const tunnelServerHost = '::1';
 
-    const proxy = createProxyServer({});
-
     const proxyServer = createServer({}, (req, res) => {
+      const options: RequestOptions = {
+        hostname: devServerHost,
+        // default to the port esbuild chose
+        port: devServerPort,
+        path: req.url,
+        method: req.method,
+        headers: req.headers,
+      };
+
       if (req.url === '/ws') {
         // Forward websocket connections to remote proxy port
-        proxy.web(req, res, {
-          target: {
-            host: tunnelServerHost,
-            port: tunnelServerPort,
-          },
-        });
+        options.port = tunnelServerPort;
+        options.hostname = tunnelServerHost;
       }
 
-      proxy.web(req, res, {
-        target: {
-          host: devServerHost,
-          port: devServerPort,
-        },
-      });
+      // Forward each incoming request to selected port
+      req.pipe(
+        request(options, proxyRes => {
+          logger.debug(`proxy ${req.url} -> ${options.hostname}:${options.port}. Status: ${proxyRes.statusCode}`);
+
+          if (!proxyRes.statusCode) {
+            logger.warn(`No status code for ${req.url}`);
+            return;
+          }
+
+          // Otherwise, forward the response from proxied backend to the client
+          res.writeHead(proxyRes.statusCode, proxyRes.headers);
+          proxyRes.pipe(res, { end: true });
+        }),
+        { end: true },
+      );
     });
 
     proxyServer.on('upgrade', (req, socket, head) => {
-      proxy.ws(req, socket, head, {
-        target: {
-          host: tunnelServerHost,
-          port: tunnelServerPort,
-        },
-      });
+      console.log('upgrade', req.url);
     });
 
     proxyServer.listen(proxyServerPort);
