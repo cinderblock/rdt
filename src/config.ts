@@ -132,6 +132,28 @@ export async function config(): Promise<Config> {
     throw new Error('Invalid config file. Expected an object');
   }
 
+  // if (!('version' in imp)) {
+  //   logger.error('Invalid config file. Missing version field');
+  //   JSON.stringify(imp, null, 2)
+  //     .split('\n')
+  //     .forEach(line => logger.error(line));
+  //   throw new Error('Invalid config file. Missing version field');
+  // }
+  // if (!('defaultTarget' in imp)) {
+  //   logger.error('Invalid config file. Missing defaultTarget field');
+  //   JSON.stringify(imp, null, 2)
+  //     .split('\n')
+  //     .forEach(line => logger.error(line));
+  //   throw new Error('Invalid config file. Missing defaultTarget field');
+  // }
+  // if (!('targets' in imp)) {
+  //   logger.error('Invalid config file. Missing targets field');
+  //   JSON.stringify(imp, null, 2)
+  //     .split('\n')
+  //     .forEach(line => logger.error(line));
+  //   throw new Error('Invalid config file. Missing targets field');
+  // }
+
   const { version, defaultTarget, targets } = imp;
   // TODO: Check more directories?
 
