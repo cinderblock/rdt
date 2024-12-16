@@ -1,24 +1,4 @@
-import { createContext } from 'react';
 import { handleLogUpdate, isLogUpdate } from './log';
-
-// function isUpdate(message: any): message is { update: StatusUpdate } {
-//   if (!isObject(message)) return false;
-//   if (!('update' in message)) return false;
-
-//   // TODO: actually validate the data
-//   return true;
-// }
-
-/**
- * EventTarget for client events
- *
- * Set the mode of the oven
- *  setMode: BAKE | IDLE
- *
- * Start reflow profile
- *  startProfile: 0 | 1 | 2 | 3 | 4 | 5 | 6
- */
-export const clientEvents = new EventTarget();
 
 export async function setupWebSocket() {
   while (true) {
@@ -54,10 +34,6 @@ export async function setupWebSocket() {
         (message as any).timestamp = Date.now();
         ws.send(JSON.stringify(message));
       }
-
-      clientEvents.addEventListener('hello', name => sendMessage({ hello: name }));
-      clientEvents.addEventListener('setMode', mode => sendMessage({ setMode: mode }));
-      clientEvents.addEventListener('startProfile', profile => sendMessage({ startProfile: profile }));
     }).catch(e => {
       console.error('WebSocket error', e);
     });
