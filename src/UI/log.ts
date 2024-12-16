@@ -34,11 +34,6 @@ export function isLogUpdate(message: any): message is LogUpdate {
 const history: LogData[] = [];
 
 export function handleLogUpdate(update: LogUpdate) {
-  if (!isLogUpdate(update)) {
-    console.error('Invalid log update:', update);
-    return;
-  }
-
   history.push(update.data);
 
   updates.emit('update', update.data);
