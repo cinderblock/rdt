@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { isObject } from './util/isObject';
 import EventEmitter from 'eventemitter3';
 
+let clientLogIndex = 0;
+
 export type LogUpdate = {
   type: 'log';
   data: LogData;
 };
 
 export type LogData = {
+  clientLogOrderIndex: number;
   time: number;
   level: string;
   message: string;
@@ -34,6 +37,9 @@ export function isLogUpdate(message: any): message is LogUpdate {
 const history: LogData[] = [];
 
 export function handleLogUpdate(update: LogUpdate) {
+  // Add an order index to the update
+  update.data.clientLogOrderIndex = clientLogIndex++;
+
   history.push(update.data);
 
   updates.emit('update', update.data);
@@ -93,4 +99,21 @@ export function useLogsStore(isIncluded: (update: LogData) => boolean) {
     ),
     useMemo(() => () => history.filter(isIncluded), [history, isIncluded]),
   );
+}
+
+export function useClientIndex() {
+  const [index, setIndex] = useState(clientLogIndex);
+
+  useEffect(() => {
+    function handleUpdate() {
+      setIndex(clientLogIndex);
+    }
+
+    updates.on('update', handleUpdate);
+    return () => {
+      updates.off('update', handleUpdate);
+    };
+  }, [setIndex]);
+
+  return index;
 }
