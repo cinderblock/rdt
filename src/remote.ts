@@ -18,6 +18,20 @@ export enum SerialPortMode {
   'serial' = 2,
 }
 
+type Platforms =
+  | 'headers'
+  | 'linux-x64-glibc-217'
+  | 'linux-x64-musl'
+  | 'linux-x64-pointer-compression'
+  | 'linux-armv6l'
+  | 'linux-x86'
+  | 'linux-loong64'
+  | 'linux-riscv64'
+  | 'win-arm64-7z'
+  | 'win-arm64-zip'
+  | 'linux-x64-debug'
+  | 'linux-x64-usdt';
+
 /**
  * Tools that do useful things on remotes
  */
@@ -269,7 +283,7 @@ export class Remote {
       install: async (major = 22) => {
         if (await this.platform.isARM6()) {
           logger.silly('ARM6 detected, installing Node.js from unofficial builds');
-          return this.node.installUnofficial();
+          return this.node.installUnofficial('linux-armv6l');
         }
 
         // const key = await fetch('https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key').then(r => r.text());
@@ -324,16 +338,22 @@ export class Remote {
         logger.silly('Installing Node.js from apt');
         await this.apt.install(['nodejs', 'npm']);
       },
-      installUnofficial: async () => {
+      installUnofficial: async (platform: Platforms) => {
         const versions = await getUnofficialBuilds();
 
-        const latest = versions.find(ver => ver.lts);
+        // Print list of all platforms
+        // console.log(JSON.stringify(versions.reduce<string[]>((acc, ver) => {
+        //       ver.files.forEach(file => acc.includes(file) || acc.push(file));
+        //       return acc;
+        //     }, [])));
+
+        const latest = versions.find(ver => ver.lts && ver.files.includes(platform));
 
         if (!latest) throw new Error('No LTS version found');
 
         logger.debug(`Latest LTS version: ${latest.version} from ${latest.date}`);
 
-        const downloadUrl = `https://unofficial-builds.nodejs.org/download/release/${latest.version}/node-${latest.version}-linux-armv6l.tar.xz`;
+        const downloadUrl = `https://unofficial-builds.nodejs.org/download/release/${latest.version}/node-${latest.version}-${platform}.tar.xz`;
 
         logger.info(`Downloading Node.js ${latest.version} from ${downloadUrl}`);
 
