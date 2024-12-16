@@ -146,6 +146,7 @@ function LogView({ filter, height, label }: { filter?: (data: LogData) => boolea
         ref={scrollRef}
         sx={{
           overflowY: 'scroll',
+          whiteSpace: 'nowrap',
           scrollbarWidth: 'thin',
           scrollbarColor: '#888 transparent',
         }}
