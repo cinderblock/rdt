@@ -247,18 +247,18 @@ function DashboardContent() {
           <Toolbar />
           <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={6} lg={4}>
+              <Grid item xs={12} md={6}>
                 <LogView height={240} label={'rdt'} />
               </Grid>
-              <Grid item xs={12} md={6} lg={4}>
+              <Grid item xs={12} md={6}>
                 <LogView height={240} label={'user'} />
               </Grid>
-              <Grid item xs={12} lg={4}>
+              <Grid item xs={12}>
                 <LogView height={240} label={'systemd'} />
               </Grid>
-              {/* <Grid item xs={12}>
+              <Grid item xs={12}>
                 <LogView height={240} label={'application'} />
-              </Grid> */}
+              </Grid>
             </Grid>
             <Footer sx={{ pt: 4 }} />
           </Container>
