@@ -7,6 +7,8 @@ export async function setupWebSocket() {
 
       ws.onopen = () => console.log('Connected to /ws WebSocket endpoint');
 
+      // TODO: handle reconnection/restart of the backend
+
       ws.onmessage = (message: MessageEvent<string>) => {
         // console.log('Received message from /ws WebSocket endpoint', message);
 

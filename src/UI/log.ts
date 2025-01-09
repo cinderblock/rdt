@@ -2,15 +2,24 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { isObject } from './util/isObject';
 import EventEmitter from 'eventemitter3';
 
+/**
+ * Keep track of the order of log messages locally
+ */
 let clientLogIndex = 0;
 
+/**
+ * Update from dev server that includes a log message.
+ */
 export type LogUpdate = {
   type: 'log';
   data: LogData;
 };
 
+/**
+ * Log data that is sent from the server.
+ */
 export type LogData = {
-  clientLogOrderIndex: number;
+  clientLogOrderIndex: number; // Added locally
   index: number; // Added by the server
   time: number;
   level: string;
@@ -20,6 +29,12 @@ export type LogData = {
 
 const updates = new EventEmitter();
 
+/**
+ * Check if a message is a log update.
+ *
+ * @param message
+ * @returns
+ */
 export function isLogUpdate(message: any): message is LogUpdate {
   if (!isObject(message)) return false;
   if (message.type !== 'log') return false;
@@ -38,6 +53,13 @@ export function isLogUpdate(message: any): message is LogUpdate {
 
 const history: LogData[] = [];
 
+/**
+ * Handle a log update from the server.
+ *
+ * Adds the update to the history and emits an event.
+ *
+ * @param update
+ */
 export function handleLogUpdate(update: LogUpdate) {
   // Add an order index to the update
   update.data.clientLogOrderIndex = clientLogIndex++;

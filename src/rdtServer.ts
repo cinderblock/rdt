@@ -106,6 +106,7 @@ export async function doRDTServer(opts?: Options) {
           history.shift();
         }
 
+        // Send log to all clients
         for (const client of clients) sendLogDataToClient(client, json);
 
         // Don't wait for sending to clients to finish
@@ -139,9 +140,7 @@ export async function doRDTServer(opts?: Options) {
       logger.log('received: %s', data);
     });
 
-    sendLogHistoryToClient(ws).then(() => {
-      logger.info(`Sent log history to client (${ws.url})`);
-    });
+    sendLogHistoryToClient(ws);
   });
 
   wss.on('error', error => {
