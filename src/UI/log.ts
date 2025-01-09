@@ -88,6 +88,9 @@ export function useLogLabels() {
         if (label && !labels.includes(label)) {
           // console.log('Adding label:', label);
           setLabels([...labels, label]);
+
+          // Fix issue when all the logs come in at once
+          labels.push(label);
         }
       }),
     [setLabels, labels],
@@ -105,6 +108,10 @@ export function useLogs(isIncluded: (update: LogData) => boolean) {
         if (!isIncluded(update)) return;
 
         setLogs([...logs, update]);
+
+        // Fix issue when all the logs come in at once
+        logs.push(update);
+        // TODO: Is there a better way to do this?
       }),
     [isIncluded, logs, setLogs],
   );
