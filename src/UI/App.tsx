@@ -19,7 +19,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { Button, Chip, ListItem } from '@mui/material';
 import { Unstable_Popup as BasePopup } from '@mui/base/Unstable_Popup';
-import { LogData, useLogLabels, useLogs } from './log';
+import { LogData, useClientIndex, useLogLabels, useLogs } from './log';
 
 function Footer(props: any) {
   return (
@@ -83,26 +83,24 @@ const mdTheme = createTheme({
   },
 });
 
-function LogLine({ time, level, label, message }: { time: number; level: string; label?: string; message: string }) {
+function LogLine({ time, level, label, message, clientLogOrderIndex }: LogData) {
+  const index = useClientIndex();
+
   return (
     <Box>
-      <Typography sx={{ fontFamily: 'Monospace' }} fontSize={9} color={level}>
+      <Typography
+        sx={{
+          fontFamily: 'Monospace',
+          opacity: Math.max(0.4, Math.min(1, 1 - (index - clientLogOrderIndex + 5) / 100)),
+          whiteSpace: 'pre',
+        }}
+        fontSize={9}
+        color={level}
+      >
         {message}
       </Typography>
     </Box>
   );
-}
-
-function useStaleTimeout(deps: any[], timeout = 10_000) {
-  const [stale, setStale] = React.useState(false);
-  const timeoutRef = React.useRef<NodeJS.Timeout>();
-  React.useEffect(() => {
-    setStale(false);
-    clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setStale(true), timeout);
-  }, deps);
-
-  return stale;
 }
 
 function LogView({ filter, height, label }: { filter?: (data: LogData) => boolean; height?: number; label: string }) {
@@ -126,9 +124,6 @@ function LogView({ filter, height, label }: { filter?: (data: LogData) => boolea
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [logLines, autoScroll]);
 
-  // If the logs haven't been changed in a while, set a flag.
-  const stale = useStaleTimeout([logLines], 10_000);
-
   return (
     <Paper
       sx={{
@@ -136,7 +131,6 @@ function LogView({ filter, height, label }: { filter?: (data: LogData) => boolea
         display: 'flex',
         flexDirection: 'column',
         height,
-        opacity: stale ? 0.5 : 1,
       }}
     >
       <Chip label={label} />
