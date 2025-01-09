@@ -71,7 +71,7 @@ export async function doRDTServer(opts?: Options) {
   disableTerminalLogger();
 
   const clients: WebSocket[] = [];
-  let history = [] as EncodedType[];
+  const history = [] as EncodedType[];
 
   function sendLogDataToClient(client: WebSocket, data: EncodedType) {
     function handleError(error: any) {
