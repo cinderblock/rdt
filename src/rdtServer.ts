@@ -14,6 +14,8 @@ var serve = serveStatic(join(import.meta.dirname, 'UI'));
 
 const defaultPort = 9009;
 
+const MaxSavedHistory = 100;
+
 export type RDTServerOptions = {
   port: number;
   host?: string;
@@ -98,7 +100,7 @@ export async function doRDTServer(opts?: Options) {
 
         history.push(json);
 
-        if (history.length > 100) {
+        if (history.length > MaxSavedHistory) {
           history.shift();
         }
 
