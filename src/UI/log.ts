@@ -11,6 +11,7 @@ export type LogUpdate = {
 
 export type LogData = {
   clientLogOrderIndex: number;
+  index: number; // Added by the server
   time: number;
   level: string;
   message: string;
@@ -25,6 +26,7 @@ export function isLogUpdate(message: any): message is LogUpdate {
 
   // Some basic validation
   if (!isObject(message.data)) return false;
+  if (typeof message.data.index !== 'number') return false;
   if (typeof message.data.time !== 'number') return false;
   if (typeof message.data.level !== 'string') return false;
   if (typeof message.data.message !== 'string') return false;

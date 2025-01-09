@@ -71,6 +71,7 @@ export async function doRDTServer(opts?: Options) {
   disableTerminalLogger();
 
   const clients: WebSocket[] = [];
+  let numLogs = 0;
   const history = [] as EncodedType[];
 
   function sendLogDataToClient(client: WebSocket, data: EncodedType) {
@@ -96,6 +97,7 @@ export async function doRDTServer(opts?: Options) {
     new winston.transports.Console({
       log(data: { [x: string]: any }, callback: () => void) {
         data.time = Date.now();
+        data.index = numLogs++;
         const json = JSON.stringify({ type: 'log', data });
 
         history.push(json);
