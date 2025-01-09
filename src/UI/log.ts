@@ -28,6 +28,12 @@ export type LogData = {
 };
 
 const updates = new EventEmitter();
+function registerUpdateEvent(callback: (update: LogData) => void) {
+  updates.on('update', callback);
+  return () => {
+    updates.off('update', callback);
+  };
+}
 
 /**
  * Check if a message is a log update.
@@ -74,19 +80,16 @@ export function handleLogUpdate(update: LogUpdate) {
 export function useLogLabels() {
   const [labels, setLabels] = useState<string[]>([]);
 
-  useEffect(() => {
-    function handleUpdate({ label }: LogData) {
-      if (label && !labels.includes(label)) {
-        console.log('Adding label:', label);
-        setLabels([...labels, label]);
-      }
-    }
-
-    updates.on('update', handleUpdate);
-    return () => {
-      updates.off('update', handleUpdate);
-    };
-  }, [setLabels, labels]);
+  useEffect(
+    () =>
+      registerUpdateEvent(({ label }) => {
+        if (label && !labels.includes(label)) {
+          // console.log('Adding label:', label);
+          setLabels([...labels, label]);
+        }
+      }),
+    [setLabels, labels],
+  );
 
   return labels;
 }
@@ -94,16 +97,15 @@ export function useLogLabels() {
 export function useLogs(isIncluded: (update: LogData) => boolean) {
   const [logs, setLogs] = useState<LogData[]>([]);
 
-  useEffect(() => {
-    function filteredChange(update: LogData) {
-      if (isIncluded(update)) setLogs([...logs, update]);
-    }
+  useEffect(
+    () =>
+      registerUpdateEvent(update => {
+        if (!isIncluded(update)) return;
 
-    updates.on('update', filteredChange);
-    return () => {
-      updates.off('update', filteredChange);
-    };
-  }, [isIncluded, logs, setLogs]);
+        setLogs([...logs, update]);
+      }),
+    [isIncluded, logs, setLogs],
+  );
 
   return logs;
 }
@@ -111,33 +113,17 @@ export function useLogs(isIncluded: (update: LogData) => boolean) {
 export function useLogsStore(isIncluded: (update: LogData) => boolean) {
   return useSyncExternalStore<LogData[]>(
     useMemo(
-      () => (onStoreChange: () => void) => {
-        function filteredChange(update: LogData) {
-          if (isIncluded(update)) onStoreChange();
-        }
-
-        updates.on('update', filteredChange);
-        return () => updates.off('update', filteredChange);
-      },
+      () => (onStoreChange: () => void) => registerUpdateEvent(update => isIncluded(update) && onStoreChange()),
       [isIncluded],
     ),
-    useMemo(() => () => history.filter(isIncluded), [history, isIncluded]),
+    useMemo(() => () => history.filter(isIncluded), [history, isIncluded, clientLogIndex]),
   );
 }
 
 export function useClientIndex() {
   const [index, setIndex] = useState(clientLogIndex);
 
-  useEffect(() => {
-    function handleUpdate() {
-      setIndex(clientLogIndex);
-    }
-
-    updates.on('update', handleUpdate);
-    return () => {
-      updates.off('update', handleUpdate);
-    };
-  }, [setIndex]);
+  useEffect(() => registerUpdateEvent(() => setIndex(clientLogIndex)), [setIndex]);
 
   return index;
 }
