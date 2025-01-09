@@ -78,7 +78,9 @@ export function handleLogUpdate(update: LogUpdate) {
 }
 
 export function useLogLabels() {
-  const [labels, setLabels] = useState<string[]>([]);
+  const [labels, setLabels] = useState<string[]>(
+    history.map(({ label }) => label).filter((v, i, a) => a.indexOf(v) === i) as string[],
+  );
 
   useEffect(
     () =>
@@ -95,7 +97,7 @@ export function useLogLabels() {
 }
 
 export function useLogs(isIncluded: (update: LogData) => boolean) {
-  const [logs, setLogs] = useState<LogData[]>([]);
+  const [logs, setLogs] = useState<LogData[]>(history.filter(isIncluded));
 
   useEffect(
     () =>
