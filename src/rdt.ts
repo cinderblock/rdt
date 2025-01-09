@@ -191,7 +191,7 @@ export async function rdt(targetName: string, targetConfig: Target) {
       return;
     }
 
-    await targetConfig.handler.onConnected({ rdt }).catch(handleError('onConnected'));
+    await targetConfig.handler.onConnected({ rdt }).catch(handleError('onConnected', 'user'));
   });
 
   // TODO: Is this right?
@@ -227,7 +227,7 @@ export async function rdt(targetName: string, targetConfig: Target) {
         return;
       }
 
-      targetConfig.handler.onDeployed({ changedFiles, rdt }).catch(handleError('onDeployed'));
+      targetConfig.handler.onDeployed({ changedFiles, rdt }).catch(handleError('onDeployed', 'user'));
     }, targetConfig.debounceTime ?? 200);
 
     if (typeof r == 'string') {
@@ -269,7 +269,7 @@ export async function rdt(targetName: string, targetConfig: Target) {
             targetConfig.handler
               .onFileChanged({ localPath, changeType: 'change', rdt, info })
               .then(change)
-              .catch(handleError('while deploying'));
+              .catch(handleError('while deploying', 'user'));
           }, targetConfig.debounceTime ?? 200);
         }
 
