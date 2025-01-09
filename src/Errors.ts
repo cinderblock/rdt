@@ -1,12 +1,11 @@
 import logger from './log.js';
 
-export function handleError(type: string) {
+export function handleError(type: string, label?: string) {
   return async (e: any) => {
-    logger.debug(`Error handler for '${type}'`);
+    logger.debug(`Error handler for '${type}'` + (label ? ` with label '${label}'` : ''));
     if (e?.message && e?.stack) {
-      logger.error(`Message: ${e.message}`);
-      logger.error(`Error code: ${e.code}`);
-      `${e.stack}`.split('\n').forEach(line => logger.debug(line));
+      logger.error(e.message, { label });
+      if (e.code !== undefined) logger.debug(`Error code: ${e.code}`);
     } else {
       logger.error('Unknown error format:');
       logger.error(e);
