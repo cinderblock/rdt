@@ -227,7 +227,7 @@ export async function rdt(targetName: string, targetConfig: Target) {
         return;
       }
 
-      targetConfig.handler.onDeployed({ changedFiles, rdt });
+      targetConfig.handler.onDeployed({ changedFiles, rdt }).catch(handleError('onDeployed'));
     }, targetConfig.debounceTime ?? 200);
 
     if (typeof r == 'string') {
