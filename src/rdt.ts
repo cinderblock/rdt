@@ -18,7 +18,7 @@ import { doRDTServer } from './rdtServer.js';
 
 export { BuildAndDeploy, BuildResult } from './BuildAndDeployHandler.js';
 export { Config, Target, Targets } from './config.js';
-export { userLogger as logger } from './log.js';
+export { userLogger as logger, newLogger } from './log.js';
 export { SerialPortMode } from './remote.js';
 
 let rdtServer: ReturnType<typeof doRDTServer> | undefined;

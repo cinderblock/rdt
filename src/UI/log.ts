@@ -74,7 +74,7 @@ export function handleLogUpdate(update: LogUpdate) {
 
   updates.emit('update', update.data);
 
-  // console.log('Got update:', update.data);
+  // console.log('Got update:', update.data.index, update.data.clientLogOrderIndex, history.length);
 }
 
 export function useLogLabels() {

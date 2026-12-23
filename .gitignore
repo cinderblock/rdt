@@ -7,3 +7,5 @@
 # Log files
 /combined.Log
 /error.Log
+
+.codegpt

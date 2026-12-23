@@ -75,8 +75,12 @@ if (process.env.NODE_ENV !== 'production') {
   enableTerminalLogger();
 }
 
-export default logger.child({ label: 'rdt' });
+export function newLogger(label: string) {
+  return logger.child({ label });
+}
 
-export const userLogger = logger.child({ label: 'user' });
+export default newLogger('rdt');
 
-export const buildLogger = logger.child({ label: 'build' });
+export const userLogger = newLogger('user');
+
+export const buildLogger = newLogger('build');

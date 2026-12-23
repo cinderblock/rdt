@@ -104,13 +104,7 @@ function LogLine({ time, level, label, message, clientLogOrderIndex }: LogData) 
 }
 
 function LogView({ filter, height, label }: { filter?: (data: LogData) => boolean; height?: number; label: string }) {
-  if (!filter)
-    filter = React.useMemo(
-      () =>
-        ({ label: l }) =>
-          l === label,
-      [label],
-    );
+  filter ??= React.useMemo(() => log => log.label === label, [label]);
 
   const logLines = useLogs(filter);
 
@@ -241,18 +235,26 @@ function DashboardContent() {
           <Toolbar />
           <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
             <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
+              {/* <Grid item xs={12} md={6}>
                 <LogView height={240} label={'rdt'} />
               </Grid>
               <Grid item xs={12} md={6}>
                 <LogView height={240} label={'user'} />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <LogView height={240} label={'cmake'} />
               </Grid>
               <Grid item xs={12}>
                 <LogView height={240} label={'systemd'} />
               </Grid>
               <Grid item xs={12}>
                 <LogView height={240} label={'application'} />
-              </Grid>
+              </Grid> */}
+              {useLogLabels().map((label, index) => (
+                <Grid item xs={12} key={index}>
+                  <LogView height={240} label={label} />
+                </Grid>
+              ))}
             </Grid>
             <Footer sx={{ pt: 4 }} />
           </Container>
